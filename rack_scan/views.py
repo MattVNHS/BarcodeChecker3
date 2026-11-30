@@ -9,8 +9,7 @@ from django.views import View
 from django.views.generic.edit import FormView
 from rack_scan.forms import ExtractSheetForm
 from django.http import Http404
-from rack_scan import dp5_client
-from rack_scan.combine import combine, extractsheet
+from rack_scan.combine import extractsheet
 from shire.models import DNA_EXTRACTSHEET_DET
 from django.db import transaction
 from django.utils import timezone
@@ -73,7 +72,6 @@ class FFPEUploadView(LoginRequiredMixin, View):
 
     def post(self, request, extract_sheet):
         data = request.session.pop(f"ffpe_scan_{extract_sheet}", None)
-        print(data)
         if data is None:
             messages.error(request, "No scan found. Scan the rack again before uploading.")
             return redirect("ffpe_rack_scan", extract_sheet=extract_sheet)
@@ -90,6 +88,7 @@ class FFPEUploadView(LoginRequiredMixin, View):
                 if updated != 1:
                     raise ValueError(f"Expected 1 row for {row['labno']}/{row['tube']}, updated {updated}")
 
+            DNA_EXTRACTSHEET_DET.objects.filter(EXTRACTSHEET=extract_sheet).update(RACK_BARCODE=data["rack_barcode"])
         messages.success(request, f"Scan for {extract_sheet} uploaded.")
         return redirect("ffpe_upload", extract_sheet=extract_sheet)
 
