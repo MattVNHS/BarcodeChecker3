@@ -48,21 +48,32 @@ class FFPERackScanView(LoginRequiredMixin, View):
         context = {"extract_sheet": extract_sheet, "sheet": sheet, "dp5": self.dp5_config()}
         try:
             scan = json.loads(request.POST.get("scan_json", ""))
-            if not isinstance(scan.get("tubeBarcode"), list):
+            barcodes = scan.get("tubeBarcode")
+            if not isinstance(barcodes, list):
                 raise ValueError
         except (ValueError, AttributeError):
             context["error"] = "No valid scan data received. Please scan again."
+        try:
+            if len(barcodes) > 48:
+                raise ValueError
+        except (ValueError):
+            context["error"] = "Scan returned more than 48 barcodes. Check rack type."
         else:
-            context["scan"] = scan
-            context["rows"] = combineScanAndExtractsheet(extract_sheet, scan)
+            #context["scan"] = scan
             #context["problems"] = [r for r in context["rows"] if r["problem"]]
-            context["rack_mismatch"] = (sheet[0].RACK_BARCODE
-                                        and sheet[0].RACK_BARCODE != scan.get("containerBarcode"))
+            # context["rack_mismatch"] = (sheet[0].RACK_BARCODE
+            #                             and sheet[0].RACK_BARCODE != scan.get("containerBarcode"))
+            context["rows"] = combineScanAndExtractsheet(extract_sheet, scan)
             request.session[f"ffpe_scan_{extract_sheet}"] = {
                 "rack_barcode": scan.get("containerBarcode"),
                 "extraction_method": context["rows"][0].EXTRACTION_METHOD,
                     "rows": [{"position": r.POSITION, "labno": r.LABNO, "tube":r.TUBE, "barcode": r.TUBE_BARCODE} for r in context["rows"]],
-        }
+            }
+            try:
+                if any(x.TUBE_BARCODE == None for x in context["rows"]):
+                    raise ValueError
+            except (ValueError):
+                context["error"] = "Failed to scan all positions"
         return render(request, self.template_name, context)
 
 class FFPEUploadView(LoginRequiredMixin, View):

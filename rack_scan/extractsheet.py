@@ -1,5 +1,10 @@
 from shire.models import DNA_EXTRACTS
 
+def first(iterable, default=None):
+  for item in iterable:
+    return item
+  return default
+
 def combineScanAndExtractsheet(extractSheet, scan):
 
     sql = """select E.EXTRACTION_METHOD, D.POSITION, ROW, [COLUMN], E.LABNO, E.TUBE, TUBE_BARCODE, RACK_BARCODE from DNA_EXTRACTS E
@@ -13,7 +18,13 @@ def combineScanAndExtractsheet(extractSheet, scan):
     barcodes = sorted(scan["tubeBarcode"], key=lambda t: (t["column"], t["row"]))
 
     for sample in extractSheetList:
-        sample.TUBE_BARCODE = barcodes[sample.POSITION - 1]["barcode"]
+
+        scanPosition = first(x for x in barcodes if
+                                int(x["column"]) == int(sample.COLUMN)
+                                    and int(x["row"]) == int(sample.ROW)
+        )
+        if scanPosition["decodeStatus"] == 'SUCCESS':
+            sample.TUBE_BARCODE = scanPosition["barcode"]
 
 
     return extractSheetList
