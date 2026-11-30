@@ -7,6 +7,7 @@ def home_screen_view(request):
 
     # CheckTable contains the details of all checks. we inititalise a CheckForm for each and pass to the context.
     # Each CheckForm has a hidden url_name field that is used to redirect the user to the appropriate check url.
+    # Check Type = url_name
 
     checks = CheckTable.objects.all()
     forms = []
