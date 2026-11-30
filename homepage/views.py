@@ -21,10 +21,11 @@ def home_screen_view(request):
         forms.append((check.check_name, check_form))
 
     if request.method == "POST":
-        if request.POST['barcode_count'] is None:
+        barcode_count = request.POST.get('barcode_count', None)
+        if barcode_count is None:
             return redirect(request.POST['url_name'])
         else:
-            return redirect(request.POST['url_name'], barcode_count=request.POST['barcode_count'])
+            return redirect(request.POST['url_name'], barcode_count=barcode_count)
 
     context = {"forms": forms}
     return render(request, 'homepage/home.html', context)
