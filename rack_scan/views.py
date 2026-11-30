@@ -9,7 +9,7 @@ from django.views import View
 from django.views.generic.edit import FormView
 from rack_scan.forms import ExtractSheetForm
 from django.http import Http404
-from rack_scan.combine import extractsheet
+from rack_scan.extractsheet import combineScanAndExtractsheet
 from shire.models import DNA_EXTRACTSHEET_DET
 from django.db import transaction
 from django.utils import timezone
@@ -54,7 +54,7 @@ class FFPERackScanView(LoginRequiredMixin, View):
             context["error"] = "No valid scan data received. Please scan again."
         else:
             context["scan"] = scan
-            context["rows"] = extractsheet(extract_sheet, scan)
+            context["rows"] = combineScanAndExtractsheet(extract_sheet, scan)
             #context["problems"] = [r for r in context["rows"] if r["problem"]]
             context["rack_mismatch"] = (sheet[0].RACK_BARCODE
                                         and sheet[0].RACK_BARCODE != scan.get("containerBarcode"))
