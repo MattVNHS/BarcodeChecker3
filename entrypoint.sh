@@ -9,6 +9,7 @@ if [ "$DJANGO_ENV" = "development" ]; then
     exec python manage.py runserver 0.0.0.0:8000
 else
     echo "Running Production Server"
+    python manage.py collectstatic --noinput
     # In prod, we just need to make sure the database is up-to-date
     python manage.py migrate
     python manage.py ensure_superuser
