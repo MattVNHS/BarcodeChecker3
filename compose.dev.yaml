@@ -6,7 +6,7 @@ services:
       - 8000
     volumes:
       - .:/app
-      - static_volume:/app/static
+      - static_volume:/app/staticfiles
     env_file:
       - mysite/.env
     depends_on:
@@ -34,5 +34,4 @@ services:
 volumes:
    pg_data:
    static_volume:
-
 
