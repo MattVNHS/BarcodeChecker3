@@ -93,12 +93,13 @@ class FFPEUploadView(LoginRequiredMixin, View):
                 updated = (DNA_EXTRACTS.objects
                            .filter(LABNO=row["labno"], TUBE=row["tube"])
                            .update(TUBE_BARCODE=row["barcode"],
-                                   UPDATEDBY=request.user.username[:10],
+                                   UPDATEDBY=request.user.username[:10].upper(),
                                    UPDATEDDATE=now,
                                    UPDATEDTIME=now))
                 if updated != 1:
                     raise ValueError(f"Expected 1 row for {row['labno']}/{row['tube']}, updated {updated}")
-
+            print(data["rack_barcode"])
+            print(data)
             DNA_EXTRACTSHEET_DET.objects.filter(EXTRACTSHEET=extract_sheet).update(RACK_BARCODE=data["rack_barcode"])
         messages.success(request, f"Scan for {extract_sheet} uploaded.")
         return redirect("ffpe_upload", extract_sheet=extract_sheet)
